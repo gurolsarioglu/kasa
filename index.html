@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PumpScan Pro | Dashboard & Kasa Defteri</title>
+    <meta name="description" content="Binance Futures Pump Tarayıcı ve Kasa Defteri — işlemlerinizi takip edin, raporlayın.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════
+     TOP NAV
+══════════════════════════════════════════ -->
+<nav class="topnav">
+    <div class="nav-logo">
+        <span class="nav-logo-icon">⚡</span>
+        PumpScan<span class="nav-logo-accent">Pro</span>
+    </div>
+
+    <div class="nav-center">
+        <span class="nav-page-label">📒 Kasa Defteri</span>
+    </div>
+
+    <div class="nav-right">
+        <!-- DB Status -->
+        <div class="db-status" id="dbStatus" title="Veri Depolama">💾 Yükleniyor...</div>
+
+        <!-- Bot feed toggle (M1 Hammer) -->
+        <button class="bot-toggle-btn" id="botToggleBtn" title="M1 Hammer">
+            <span class="btb-icon">🤖</span>
+            <span class="btb-text">M1</span>
+            <span class="btb-badge" id="botBadge" style="display:none">0</span>
+        </button>
+
+        <!-- Liquidity Hunter toggle -->
+        <button class="bot-toggle-btn liq-toggle-btn" id="liqToggleBtn" title="Liquidity Hunter">
+            <span class="btb-icon">🐋</span>
+            <span class="btb-text">Liq</span>
+            <span class="btb-badge" id="liqBadge" style="display:none">0</span>
+        </button>
+
+        <!-- Scanner launch button with badge -->
+        <button class="scanner-launch-btn" id="scannerLaunchBtn" title="Pump Tarayıcıyı Aç">
+            <span class="slb-icon">🔍</span>
+            <span class="slb-text">Tarayıcı</span>
+            <span class="slb-badge" id="navBadge">0</span>
+        </button>
+
+        <!-- Report toggle -->
+        <button class="report-toggle-btn" id="reportToggleBtn" title="Günlük Rapor">
+            <span>📊</span>
+            <span>Rapor</span>
+        </button>
+    </div>
+</nav>
+
+
+<!-- ══════════════════════════════════════════
+     SCANNER OVERLAY (full-screen modal)
+══════════════════════════════════════════ -->
+<div class="scanner-overlay" id="scannerOverlay" hidden>
+    <div class="scanner-modal" role="dialog" aria-label="Pump Tarayıcı">
+
+        <!-- Modal header -->
+        <div class="sm-header">
+            <div class="sm-title-block">
+                <div class="sm-title">⚡ Parabolik Pump Tarayıcı</div>
+                <div class="sm-subtitle">Binance USDT-M Perpetual Futures • 4H</div>
+            </div>
+            <div class="sm-status">
+                <div class="status-dot" id="statusDot"></div>
+                <span id="statusText">Hazır</span>
+            </div>
+            <button class="sm-close-btn" id="closeScannerBtn" aria-label="Kapat">✕</button>
+        </div>
+
+        <!-- Scrollable body -->
+        <div class="sm-body">
+
+            <!-- Controls -->
+            <section class="controls-panel">
+                <div class="controls-grid">
+                    <div class="control-group">
+                        <label class="control-label">Min Pump %<span class="control-hint">son 3 mum (12s)</span></label>
+                        <div class="slider-row">
+                            <input type="range" id="minPump" min="5" max="150" value="20" step="5" class="slider">
+                            <span class="slider-value" id="minPumpVal">20%</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">Min Hacim Çarpanı<span class="control-hint">pump / konsolidasyon</span></label>
+                        <div class="slider-row">
+                            <input type="range" id="minVolRatio" min="1" max="30" step="0.5" value="3" class="slider">
+                            <span class="slider-value" id="minVolRatioVal">3x</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">Min RSI (14)<span class="control-hint">momentum gücü</span></label>
+                        <div class="slider-row">
+                            <input type="range" id="minRsi" min="40" max="95" value="65" class="slider">
+                            <span class="slider-value" id="minRsiVal">65</span>
+                        </div>
+                    </div>
+                    <div class="control-group">
+                        <label class="control-label">Min Kırılım %<span class="control-hint">kons. high üzeri</span></label>
+                        <div class="slider-row">
+                            <input type="range" id="minBreakout" min="0" max="100" value="10" step="5" class="slider">
+                            <span class="slider-value" id="minBreakoutVal">10%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="scan-action-row">
+                    <button class="scan-btn" id="scanBtn">
+                        <span class="scan-btn-icon" id="scanBtnIcon">🔍</span>
+                        <span id="scanBtnText">Taramayı Başlat</span>
+                    </button>
+                    <button class="stop-btn" id="stopBtn" style="display:none">⏹ Durdur</button>
+                    <div class="auto-toggle">
+                        <label class="toggle-wrap">
+                            <input type="checkbox" id="autoRefresh" checked>
+                            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                            <span class="toggle-text">Otomatik Yenile <span id="countdownDisplay" class="countdown"></span></span>
+                        </label>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Progress -->
+            <section class="progress-section" id="progressSection" style="display:none">
+                <div class="progress-top">
+                    <span id="progressLabel">Hazırlanıyor...</span>
+                    <span id="progressNums">0 / 0</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-bar" id="progressBar"></div>
+                </div>
+            </section>
+
+            <!-- Stats bar -->
+            <section class="stats-bar" id="statsBar" style="display:none">
+                <div class="stat-box"><span class="stat-label">Taranan</span><span class="stat-num" id="statScanned">0</span></div>
+                <div class="stat-box highlight-green"><span class="stat-label">Tespit</span><span class="stat-num" id="statFound">0</span></div>
+                <div class="stat-box"><span class="stat-label">Son Tarama</span><span class="stat-num small" id="statLastScan">—</span></div>
+                <div class="stat-box"><span class="stat-label">Sonraki</span><span class="stat-num small" id="statNextScan">—</span></div>
+            </section>
+
+            <!-- Sort row -->
+            <section class="sort-row" id="sortRow" style="display:none">
+                <span class="sort-lbl">Sırala:</span>
+                <div class="sort-pills">
+                    <button class="sort-pill active" data-sort="score">⚡ Skor</button>
+                    <button class="sort-pill" data-sort="pump">🚀 Pump %</button>
+                    <button class="sort-pill" data-sort="volume">📊 Hacim</button>
+                    <button class="sort-pill" data-sort="rsi">💹 RSI</button>
+                    <button class="sort-pill" data-sort="breakout">📈 Kırılım</button>
+                </div>
+                <span class="result-count" id="resultCount"></span>
+            </section>
+
+            <!-- Results -->
+            <div class="results-grid" id="resultsGrid">
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-rocket">🚀</div>
+                    <h2 class="empty-title">Parabolik Pump Tarayıcı</h2>
+                    <p class="empty-desc">TAC gibi uzun konsolidasyon ardından patlayan coinleri bulmak için taramayı başlatın</p>
+                    <p class="empty-hint">Binance USDT-M Perpetual Futures • 4H</p>
+                </div>
+            </div>
+
+        </div><!-- /sm-body -->
+    </div><!-- /scanner-modal -->
+</div><!-- /scanner-overlay -->
+
+
+<!-- ══════════════════════════════════════════
+     REPORT PANEL (fixed top-right)
+══════════════════════════════════════════ -->
+<div class="report-panel" id="reportPanel" hidden>
+    <div class="rp-header">
+        <span class="rp-title">📊 Günlük Rapor</span>
+        <button class="rp-close" id="closeReportBtn">✕</button>
+    </div>
+    <div class="rp-date" id="rpDate">—</div>
+
+    <div class="rp-section">
+        <div class="rp-row">
+            <span class="rp-label">Toplam İşlem</span>
+            <span class="rp-val" id="rpTotal">0</span>
+        </div>
+        <div class="rp-row">
+            <span class="rp-label">✅ Kazançlı</span>
+            <span class="rp-val rp-green" id="rpWins">0</span>
+        </div>
+        <div class="rp-row">
+            <span class="rp-label">❌ Kayıplı</span>
+            <span class="rp-val rp-red" id="rpLosses">0</span>
+        </div>
+        <div class="rp-row rp-row-big">
+            <span class="rp-label">🎯 Başarı Oranı</span>
+            <span class="rp-val rp-highlight" id="rpWinRate">0%</span>
+        </div>
+    </div>
+
+    <div class="rp-divider"></div>
+
+    <div class="rp-section">
+        <div class="rp-row">
+            <span class="rp-label">Gün P&amp;L</span>
+            <span class="rp-val" id="rpDayPnl">—</span>
+        </div>
+        <div class="rp-row rp-row-big">
+            <span class="rp-label">Gün Değişimi</span>
+            <span class="rp-val" id="rpDayPct">—</span>
+        </div>
+    </div>
+
+    <div class="rp-divider"></div>
+
+    <div class="rp-section">
+        <div class="rp-row">
+            <span class="rp-label">Toplam P&amp;L</span>
+            <span class="rp-val" id="rpTotalPnl">—</span>
+        </div>
+        <div class="rp-row rp-row-big">
+            <span class="rp-label">Genel Değişim</span>
+            <span class="rp-val" id="rpTotalPct">—</span>
+        </div>
+    </div>
+
+    <button class="excel-btn" id="excelExportBtn">
+        <span>📥</span> Excel Raporu İndir
+    </button>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     BOT FEED PANEL (sliding sidebar)
+══════════════════════════════════════════ -->
+<div class="bot-panel" id="botPanel" hidden>
+    <div class="bp-header">
+        <div class="bp-title-wrap">
+            <span class="bp-icon">🤖</span>
+            <span class="bp-title">Canlı Sinyal Akışı</span>
+            <span class="bp-pulse" id="botPulse"></span>
+        </div>
+        <div class="bp-actions">
+            <button class="bp-clear-btn" id="botClearBtn" title="Temizle">🗑</button>
+            <button class="bp-close" id="closeBotBtn">✕</button>
+        </div>
+    </div>
+    
+    <!-- Settings (Auto scan) -->
+    <div class="bp-settings">
+        <label class="toggle-wrap">
+            <input type="checkbox" id="botAutoScan" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-text">Tarayıcı Aktif <span id="botCountdown" class="countdown"></span></span>
+        </label>
+        <div class="bp-status-text" id="botStatusText">Hazırlanıyor...</div>
+    </div>
+
+    <!-- Feed Container -->
+    <div class="bp-feed" id="botFeedContainer">
+        <div class="bp-empty" id="botEmptyState">
+            <div class="bp-empty-icon">📡</div>
+            <p class="bp-empty-title">Sinyal Bekleniyor...</p>
+            <p class="bp-empty-desc">5m zaman diliminde RSI & SMA kesişimleri aranıyor.</p>
+        </div>
+        <!-- Bot Cards will be injected here -->
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     LIQUIDITY HUNTER PANEL (right sliding sidebar)
+══════════════════════════════════════════ -->
+<div class="bot-panel liq-panel" id="liqPanel" hidden>
+    <div class="bp-header">
+        <div class="bp-title-wrap">
+            <span class="bp-icon">🐋</span>
+            <span class="bp-title">Liquidity Hunter</span>
+            <span class="bp-pulse" id="liqPulse"></span>
+        </div>
+        <div class="bp-actions">
+            <button class="bp-clear-btn" id="liqClearBtn" title="Temizle">🗑</button>
+            <button class="bp-close" id="closeLiqBtn">✕</button>
+        </div>
+    </div>
+    
+    <!-- Settings (Auto scan) -->
+    <div class="bp-settings">
+        <label class="toggle-wrap">
+            <input type="checkbox" id="liqAutoScan" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-text">Tarayıcı Aktif <span id="liqCountdown" class="countdown"></span></span>
+        </label>
+        <div class="bp-status-text" id="liqStatusText">Hazırlanıyor...</div>
+    </div>
+
+    <!-- Feed Container -->
+    <div class="bp-feed" id="liqFeedContainer">
+        <div class="bp-empty" id="liqEmptyState">
+            <div class="bp-empty-icon">🌊</div>
+            <p class="bp-empty-title">Balina Bekleniyor...</p>
+            <p class="bp-empty-desc">Hacim patlamaları ve likidite akışı aranıyor.</p>
+        </div>
+        <!-- Liq Cards will be injected here -->
+    </div>
+</div>
+
+
+
+<!-- ══════════════════════════════════════════
+     MAIN DASHBOARD
+══════════════════════════════════════════ -->
+<main class="dashboard">
+
+    <!-- Kasa Overview Row -->
+    <div class="kasa-overview">
+        <div class="kasa-card kasa-main">
+            <div class="kc-label">💰 Toplam Kasa</div>
+            <div class="kc-value" id="kasaBalance">$0.00</div>
+            <button class="kasa-edit-btn" id="editKasaBtn" title="Başlangıç kasasını düzenle">
+                Başlangıç: <span id="kasaInitialText">$1,000.00</span> ✏️
+            </button>
+        </div>
+        <div class="kasa-card">
+            <div class="kc-label">📅 Bugünün P&amp;L</div>
+            <div class="kc-value" id="dayPnlDisplay">$0.00</div>
+            <div class="kc-sub" id="dayPctDisplay">—</div>
+        </div>
+        <div class="kasa-card">
+            <div class="kc-label">📈 Toplam Değişim</div>
+            <div class="kc-value" id="totalPctDisplay">%0.00</div>
+            <div class="kc-sub" id="totalPnlDisplay">$0.00</div>
+        </div>
+        <div class="kasa-card">
+            <div class="kc-label">🎯 Başarı Oranı</div>
+            <div class="kc-value" id="winRateDisplay">%0</div>
+            <div class="kc-sub" id="tradeCountDisplay">0 işlem</div>
+        </div>
+    </div>
+
+    <!-- Dashboard Grid: Form + History + Calendar -->
+    <div class="dashboard-grid">
+
+        <!-- ─── LEFT: Entry Form ─── -->
+        <div class="entry-panel">
+            <div class="ep-header">
+                <h2 class="ep-title">➕ Yeni İşlem</h2>
+            </div>
+
+            <form class="trade-form" id="tradeForm" autocomplete="off">
+
+                <!-- Coin -->
+                <div class="form-group">
+                    <label class="form-label" for="tradeCoin">Coin / Parite</label>
+                    <input type="text" id="tradeCoin" class="form-input"
+                           placeholder="Örn: TAC, BTC, ETH..." maxlength="20">
+                </div>
+
+                <!-- Direction -->
+                <div class="form-group">
+                    <label class="form-label">İşlem Yönü</label>
+                    <div class="dir-toggle">
+                        <button type="button" class="dir-btn dir-long active" id="btnLong" data-dir="long">
+                            📈 LONG
+                        </button>
+                        <button type="button" class="dir-btn dir-short" id="btnShort" data-dir="short">
+                            📉 SHORT
+                        </button>
+                    </div>
+                </div>
+
+                <!-- P&L -->
+                <div class="form-group">
+                    <label class="form-label" for="tradePnl">Sonuç Miktarı</label>
+                    <div class="pnl-wrap">
+                        <div class="sign-btns">
+                            <button type="button" class="sign-btn sign-pos active" id="signPos">+</button>
+                            <button type="button" class="sign-btn sign-neg" id="signNeg">−</button>
+                        </div>
+                        <input type="number" id="tradePnl" class="form-input pnl-field"
+                               placeholder="0.00" min="0" step="0.01">
+                        <span class="pnl-unit">USDT</span>
+                    </div>
+                    <div class="pnl-preview" id="pnlPreview"></div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label class="form-label" for="tradeDesc">Açıklama / Notlar</label>
+                    <textarea id="tradeDesc" class="form-textarea"
+                              placeholder="Giriş stratejisi, neden açtım, çıkış notları, ders çıkardıklarım..."
+                              rows="4" maxlength="500"></textarea>
+                </div>
+
+                <!-- Submit -->
+                <button type="submit" class="submit-btn">
+                    ✅ İşlem Ekle
+                </button>
+
+            </form>
+        </div>
+
+        <!-- ─── CENTER: Trade History ─── -->
+        <div class="history-panel">
+            <div class="hp-header">
+                <h2 class="hp-title">📋 İşlem Geçmişi</h2>
+                <div class="hp-actions">
+                    <button class="filter-btn active" id="filterTodayBtn">Bugün</button>
+                    <button class="filter-btn" id="filterAllBtn">Tümü</button>
+                    <!-- Active day filter label -->
+                    <span class="filter-day-tag" id="filterDayTag" style="display:none"></span>
+                    <button class="clear-btn" id="clearTradesBtn" title="Tüm işlemleri temizle">🗑</button>
+                </div>
+            </div>
+
+            <div class="trade-list" id="tradeList">
+                <div class="trade-empty" id="tradeEmpty">
+                    <div class="te-icon">📋</div>
+                    <p class="te-title">Henüz işlem yok</p>
+                    <p class="te-hint">Sol panelden ilk işlemini ekle</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ─── RIGHT: Calendar ─── -->
+        <div class="calendar-panel">
+            <!-- Calendar header -->
+            <div class="cal-hdr">
+                <button class="cal-nav" id="calPrevBtn" aria-label="Önceki ay">‹</button>
+                <span class="cal-month-lbl" id="calMonthLbl">Haziran 2026</span>
+                <button class="cal-nav" id="calNextBtn" aria-label="Sonraki ay">›</button>
+            </div>
+
+            <!-- Day-of-week headers (Monday first — Turkish standard) -->
+            <div class="cal-weekdays">
+                <span title="Pazartesi">Pt</span>
+                <span title="Salı">Sa</span>
+                <span title="Çarşamba">Ça</span>
+                <span title="Perşembe">Pe</span>
+                <span title="Cuma">Cu</span>
+                <span title="Cumartesi">Ct</span>
+                <span title="Pazar">Pz</span>
+            </div>
+
+            <!-- Day cells (generated by JS) -->
+            <div class="cal-grid" id="calGrid"></div>
+
+            <!-- Monthly summary -->
+            <div class="cal-summary">
+                <div class="cal-sum-row">
+                    <span class="cal-sum-lbl">Bu Ay P&amp;L</span>
+                    <span class="cal-sum-val" id="calMonthPnl">—</span>
+                </div>
+                <div class="cal-sum-row">
+                    <span class="cal-sum-lbl">İşlemler</span>
+                    <span class="cal-sum-val" id="calMonthCount">0</span>
+                </div>
+                <div class="cal-sum-row">
+                    <span class="cal-sum-lbl">Başarı</span>
+                    <span class="cal-sum-val" id="calMonthWinRate">0%</span>
+                </div>
+            </div>
+
+            <!-- Selected day detail -->
+            <div class="cal-day-detail" id="calDayDetail" style="display:none">
+                <div class="cdd-hdr">
+                    <span class="cdd-date" id="cddDate"></span>
+                    <button class="cdd-clear" id="cddClearBtn">✕ Kaldır</button>
+                </div>
+                <div class="cdd-stats">
+                    <div class="cdd-stat">
+                        <span>P&amp;L</span>
+                        <span id="cddPnl"></span>
+                    </div>
+                    <div class="cdd-stat">
+                        <span>İşlem</span>
+                        <span id="cddCount"></span>
+                    </div>
+                    <div class="cdd-stat">
+                        <span>K / Z</span>
+                        <span id="cddKZ"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Legend -->
+            <div class="cal-legend">
+                <span class="cal-leg profit">● Kâr</span>
+                <span class="cal-leg loss">● Zarar</span>
+                <span class="cal-leg today">○ Bugün</span>
+            </div>
+        </div>
+
+    </div><!-- /dashboard-grid -->
+
+</main>
+
+
+<!-- ══════════════════════════════════════════
+     EDIT KASA MODAL
+══════════════════════════════════════════ -->
+<div class="modal-bg" id="editKasaModal" hidden>
+    <div class="modal-card">
+        <h3 class="modal-title">💰 Başlangıç Kasasını Ayarla</h3>
+        <p class="modal-desc">Tüm yüzde hesaplamaları bu değere göre yapılır. İşlemler silinmez.</p>
+        <input type="number" id="kasaInitInput" class="form-input" placeholder="1000.00"
+               min="0.01" step="0.01">
+        <div class="modal-actions">
+            <button class="modal-cancel-btn" id="cancelKasaBtn">İptal</button>
+            <button class="modal-confirm-btn" id="confirmKasaBtn">💾 Kaydet</button>
+        </div>
+    </div>
+</div>
+
+
+<!-- Chart.js (for Excel export doughnut chart) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="scanner.js"></script>
+<script src="bot.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
