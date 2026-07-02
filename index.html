@@ -8,7 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=5">
+    <link rel="icon" href="data:,">
 </head>
 <body>
 
@@ -41,6 +42,13 @@
             <span class="btb-icon">🐋</span>
             <span class="btb-text">Liq</span>
             <span class="btb-badge" id="liqBadge" style="display:none">0</span>
+        </button>
+
+        <!-- Pivot Hunter toggle -->
+        <button class="bot-toggle-btn pivot-toggle-btn" id="pivotToggleBtn" title="Pivot Breakout Hunter" style="border-color: rgba(168,85,247,0.3); color: var(--purple);">
+            <span class="btb-icon">🎯</span>
+            <span class="btb-text">Pivot</span>
+            <span class="btb-badge" id="pivotBadge" style="display:none">0</span>
         </button>
 
         <!-- Scanner launch button with badge -->
@@ -263,6 +271,39 @@
         <div class="bp-status-text" id="botStatusText">Hazırlanıyor...</div>
     </div>
 
+    <!-- Filters (M1 Hammer filters) -->
+    <div class="bp-filters">
+        <div class="bp-filters-title">🛡️ Sinyal Filtreleri</div>
+        
+        <!-- Filter 1: Trend Alignment -->
+        <label class="toggle-wrap" style="font-size:11px; justify-content:space-between; width:100%;">
+            <span class="toggle-text" title="Sadece 1 Saatlik EMA 200 yönünde işlem tetikler">📈 Trend Takibi (1H EMA 200)</span>
+            <input type="checkbox" id="filterTrend" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+
+        <!-- Filter 2: Volume Boost -->
+        <label class="toggle-wrap" style="font-size:11px; justify-content:space-between; width:100%;">
+            <span class="toggle-text" title="Sadece Boost %50 üzerindeki hacimli sinyalleri gösterir">📊 Hacim Filtresi (Boost > %50)</span>
+            <input type="checkbox" id="filterVol" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+
+        <!-- Filter 3: RSI Zone -->
+        <label class="toggle-wrap" style="font-size:11px; justify-content:space-between; width:100%;">
+            <span class="toggle-text" title="RSI 40-60 aralığındaki kararsız kesişimleri eler">💹 Bölge Filtresi (RSI 40-60 Dışı)</span>
+            <input type="checkbox" id="filterZone" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+
+        <!-- Filter 4: Divergence Filter -->
+        <label class="toggle-wrap" style="font-size:11px; justify-content:space-between; width:100%;">
+            <span class="toggle-text" title="Sadece RSI/Fiyat uyumsuzluğu olan yüksek olasılıklı sinyalleri gösterir">🔍 Uyumsuzluk Filtresi (Divergence)</span>
+            <input type="checkbox" id="filterDiv" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+        </label>
+    </div>
+
     <!-- Feed Container -->
     <div class="bp-feed" id="botFeedContainer">
         <div class="bp-empty" id="botEmptyState">
@@ -309,6 +350,44 @@
             <p class="bp-empty-desc">Hacim patlamaları ve likidite akışı aranıyor.</p>
         </div>
         <!-- Liq Cards will be injected here -->
+    </div>
+</div>
+
+
+<!-- ══════════════════════════════════════════
+     PIVOT HUNTER PANEL (right sliding sidebar)
+     ══════════════════════════════════════════ -->
+<div class="bot-panel pivot-panel" id="pivotPanel" hidden>
+    <div class="bp-header">
+        <div class="bp-title-wrap">
+            <span class="bp-icon">🎯</span>
+            <span class="bp-title">Pivot Hunter</span>
+            <span class="bp-pulse" id="pivotPulse" style="background:var(--purple)"></span>
+        </div>
+        <div class="bp-actions">
+            <button class="bp-clear-btn" id="pivotClearBtn" title="Temizle">🗑</button>
+            <button class="bp-close" id="closePivotBtn">✕</button>
+        </div>
+    </div>
+    
+    <!-- Settings (Auto scan) -->
+    <div class="bp-settings">
+        <label class="toggle-wrap">
+            <input type="checkbox" id="pivotAutoScan" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-text">Tarayıcı Aktif <span id="pivotCountdown" class="countdown"></span></span>
+        </label>
+        <div class="bp-status-text" id="pivotStatusText">Hazırlanıyor...</div>
+    </div>
+
+    <!-- Feed Container -->
+    <div class="bp-feed" id="pivotFeedContainer">
+        <div class="bp-empty" id="pivotEmptyState">
+            <div class="bp-empty-icon">🎯</div>
+            <p class="bp-empty-title">Kırılım Bekleniyor...</p>
+            <p class="bp-empty-desc">4H mumlarında R3/R4 pivot sapmaları taranıyor.</p>
+        </div>
+        <!-- Pivot Cards will be injected here -->
     </div>
 </div>
 
@@ -520,11 +599,34 @@
 </div>
 
 
+<!-- ══════════════════════════════════════════
+     CHART DETAIL MODAL (TradingView & Pivot Levels)
+     ══════════════════════════════════════════ -->
+<div class="modal-bg" id="chartDetailModal" hidden>
+    <div class="modal-card chart-modal-card">
+        <div class="modal-header">
+            <h3 class="modal-title" id="chartModalTitle">🪙 Coin Detayı</h3>
+            <button class="modal-close-btn" id="closeChartModalBtn">✕</button>
+        </div>
+        <div class="chart-modal-body">
+            <!-- Left: TradingView Widget -->
+            <div class="chart-widget-container" id="tvWidgetContainer"></div>
+            
+            <!-- Right: Info Panel (For future data) -->
+            <div class="pivot-details-panel">
+                <div id="pivotListContainer" style="display:none;"></div>
+                <!-- İleride buraya başka veriler eklenecek -->
+                <div style="color:var(--t2); font-size:13px; text-align:center; margin-top:20px;">
+                    📈 Analiz ve Göstergeler
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Chart.js (for Excel export doughnut chart) -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-<script src="scanner.js"></script>
-<script src="bot.js"></script>
-<script src="app.js"></script>
+<script type="module" src="src/main.js?v=9"></script>
 
 </body>
 </html>
