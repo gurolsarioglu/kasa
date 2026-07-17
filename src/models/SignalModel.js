@@ -164,3 +164,74 @@ export function checkPivotBreakout(klines4h, klines1d) {
     return { hasSignal: false };
 }
 
+/**
+ * 1 Günlük (1D) grafiklerde Gizli Ayı ve Boğa Uyumsuzluklarını (Hidden Divergence) denetler.
+ */
+export function checkHiddenDivergence1D(rsiArr, highs, lows, currIdx) {
+    const start = Math.max(2, currIdx - 45); // Son 45 gün
+    const end = currIdx - 3; 
+
+    // Olası güncel tepe (Bearish için)
+    let recentHigh = -Infinity;
+    let recentHighIdx = -1;
+    for (let i = currIdx - 2; i <= currIdx; i++) {
+        if (highs[i] > recentHigh) {
+            recentHigh = highs[i];
+            recentHighIdx = i;
+        }
+    }
+
+    // Olası güncel dip (Bullish için)
+    let recentLow = Infinity;
+    let recentLowIdx = -1;
+    for (let i = currIdx - 2; i <= currIdx; i++) {
+        if (lows[i] < recentLow) {
+            recentLow = lows[i];
+            recentLowIdx = i;
+        }
+    }
+
+    // Bullish Hidden Divergence (Price HL, RSI LL)
+    let prevSwingLow = null;
+    for (let i = end; i >= start; i--) {
+        if (lows[i] < lows[i-1] && lows[i] < lows[i-2] && lows[i] < lows[i+1] && lows[i] < lows[i+2]) {
+            prevSwingLow = { index: i, price: lows[i], rsi: rsiArr[i] };
+            break;
+        }
+    }
+
+    let isBullish = false;
+    if (prevSwingLow && recentLowIdx > prevSwingLow.index) {
+        let currRsi = rsiArr[recentLowIdx];
+        if (recentLow >= prevSwingLow.price && currRsi < prevSwingLow.rsi) {
+            isBullish = true;
+        }
+    }
+
+    // Bearish Hidden Divergence (Price LH, RSI HH)
+    let prevSwingHigh = null;
+    for (let i = end; i >= start; i--) {
+        if (highs[i] > highs[i-1] && highs[i] > highs[i-2] && highs[i] > highs[i+1] && highs[i] > highs[i+2]) {
+            prevSwingHigh = { index: i, price: highs[i], rsi: rsiArr[i] };
+            break;
+        }
+    }
+
+    let isBearish = false;
+    if (prevSwingHigh && recentHighIdx > prevSwingHigh.index) {
+        let currRsi = rsiArr[recentHighIdx];
+        if (recentHigh <= prevSwingHigh.price && currRsi > prevSwingHigh.rsi) {
+            isBearish = true;
+        }
+    }
+
+    if (isBullish && isBearish) {
+        if (recentLowIdx > recentHighIdx) return { hasSignal: true, direction: 'BULLISH', startIndex: prevSwingLow.index, endIndex: recentLowIdx };
+        else return { hasSignal: true, direction: 'BEARISH', startIndex: prevSwingHigh.index, endIndex: recentHighIdx };
+    }
+
+    if (isBullish) return { hasSignal: true, direction: 'BULLISH', startIndex: prevSwingLow.index, endIndex: recentLowIdx };
+    if (isBearish) return { hasSignal: true, direction: 'BEARISH', startIndex: prevSwingHigh.index, endIndex: recentHighIdx };
+    
+    return { hasSignal: false };
+}

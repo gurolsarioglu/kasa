@@ -51,6 +51,27 @@
             <span class="btb-badge" id="pivotBadge" style="display:none">0</span>
         </button>
 
+        <!-- 1G Div Hunter toggle -->
+        <button class="bot-toggle-btn div-toggle-btn" id="divToggleBtn" title="1G Div Hunter" style="border-color: rgba(239,68,68,0.3); color: var(--red);">
+            <span class="btb-icon">🔭</span>
+            <span class="btb-text">1G Div</span>
+            <span class="btb-badge" id="divBadge" style="display:none">0</span>
+        </button>
+
+        <!-- Hammer Pro toggle -->
+        <button class="bot-toggle-btn hammer-pro-toggle-btn" id="hammerProToggleBtn" title="Hammer Pro" style="border-color: rgba(34,197,94,0.3); color: var(--green);">
+            <span class="btb-icon">🔨</span>
+            <span class="btb-text">Hammer</span>
+            <span class="btb-badge" id="hammerProBadge" style="display:none">0</span>
+        </button>
+
+        <!-- Volume Tracker toggle -->
+        <button class="bot-toggle-btn vol-toggle-btn" id="volToggleBtn" title="Hacim Takip" style="border-color: rgba(0,168,255,0.3); color: var(--cyan);">
+            <span class="btb-icon">🌊</span>
+            <span class="btb-text">Hacim</span>
+            <span class="btb-badge" id="volBadge" style="display:none">0</span>
+        </button>
+
         <!-- Scanner launch button with badge -->
         <button class="scanner-launch-btn" id="scannerLaunchBtn" title="Pump Tarayıcıyı Aç">
             <span class="slb-icon">🔍</span>
@@ -392,6 +413,117 @@
 </div>
 
 
+
+<!-- ══════════════════════════════════════════
+     1G DIV HUNTER PANEL
+══════════════════════════════════════════ -->
+<div class="bot-panel div-panel" id="divPanel" hidden>
+    <div class="bp-header">
+        <div class="bp-title-wrap">
+            <span class="bp-icon">🔭</span>
+            <span class="bp-title">1G Div Hunter</span>
+            <span class="bp-pulse idle" id="divPulse" style="background:var(--red)"></span>
+        </div>
+        <div class="bp-actions">
+            <button class="bp-clear-btn" id="divClearBtn" title="Temizle">🗑</button>
+            <button class="bp-close" id="closeDivBtn">✕</button>
+        </div>
+    </div>
+    
+    <!-- Manual Scan Settings -->
+    <div class="bp-settings" style="flex-direction: column; align-items: stretch; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="toggle-text">1 Günlük Geniş Tarama</span>
+            <div class="bp-status-text" id="divStatusText" style="margin: 0;">Hazır</div>
+        </div>
+        
+        <label class="toggle-wrap" style="margin-top: 4px;">
+            <input type="checkbox" id="divFilterEma" checked>
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+            <span class="toggle-text">EMA 200 Trend Filtresi <span style="font-size: 10px; color: var(--t3);">(Önerilir)</span></span>
+        </label>
+
+        <button id="divStartBtn" style="background: var(--red); color: white; border: none; padding: 8px; border-radius: 4px; font-weight: 600; cursor: pointer; margin-top: 4px;">
+            🔍 Taramayı Başlat
+        </button>
+    </div>
+
+    <!-- Feed Container -->
+    <div class="bp-feed" id="divFeedContainer">
+        <div class="bp-empty" id="divEmptyState">
+            <div class="bp-empty-icon">🔭</div>
+            <p class="bp-empty-title">Uyumsuzluk Bekleniyor...</p>
+            <p class="bp-empty-desc">1 Günlük grafikte Gizli Ayı ve Boğa uyumsuzlukları taranıyor.</p>
+        </div>
+        <!-- Div Cards will be injected here -->
+    </div>
+</div>
+
+
+
+<!-- ══════════════════════════════════════════
+     HAMMER PRO PANEL
+══════════════════════════════════════════ -->
+<div class="bot-panel" id="hammerProPanel" hidden>
+    <div class="bp-header">
+        <div class="bp-title-wrap">
+            <span class="bp-icon">🔨</span>
+            <span class="bp-title">Hammer Pro (Short Squeeze)</span>
+            <span class="bp-pulse idle" id="hammerProPulse" style="background:var(--green)"></span>
+        </div>
+        <div class="bp-actions">
+            <button class="bp-clear-btn" id="hammerProClearBtn" title="Temizle">🗑</button>
+            <button class="bp-close" id="closeHammerProBtn">✕</button>
+        </div>
+    </div>
+
+    <!-- Manual Scan Settings -->
+    <div class="bp-settings" style="flex-direction: column; align-items: stretch; gap: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span class="toggle-text">1G/4S Kırılım ve Yakıt Taraması</span>
+            <div class="bp-status-text" id="hammerProStatusText" style="margin: 0;">Hazır</div>
+        </div>
+        
+        <button id="hammerProStartBtn" style="background: var(--green); color: white; border: none; padding: 8px; border-radius: 4px; font-weight: 600; cursor: pointer; margin-top: 4px;">
+            🔨 Taramayı Başlat
+        </button>
+    </div>
+
+    <!-- Live Feed -->
+    <div class="bp-feed" id="hammerProFeed">
+        <div class="bp-empty" id="hammerProEmptyState">
+            <div class="bp-empty-icon">🔨</div>
+            <p class="bp-empty-title">Sinyal Bekleniyor...</p>
+            <p class="bp-empty-desc">Regular Divergence ve Squeeze yakıtı aranıyor.</p>
+        </div>
+    </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     VOLUME TRACKER PANEL
+══════════════════════════════════════════ -->
+<div class="bot-panel" id="volPanel" hidden>
+    <div class="bp-header">
+        <div class="bp-title-wrap">
+            <span class="bp-icon">🌊</span>
+            <span class="bp-title">Hacim Takip (Squeeze Yakıtı)</span>
+            <span class="bp-pulse idle" id="volPulse" style="background:var(--cyan)"></span>
+        </div>
+        <div class="bp-actions">
+            <button class="bp-clear-btn" id="volClearBtn" title="Temizle">🗑</button>
+            <button class="bp-close" id="closeVolBtn">✕</button>
+        </div>
+    </div>
+
+    <!-- Live Feed -->
+    <div class="bp-feed" id="volFeed">
+        <div class="bp-empty" id="volEmptyState">
+            <div class="bp-empty-icon">🌊</div>
+            <p class="bp-empty-title">Coin Bekleniyor...</p>
+            <p class="bp-empty-desc">Hammer Pro listesi üzerinden %3 üstü hacim artışları taranıyor.</p>
+        </div>
+    </div>
+</div>
 
 <!-- ══════════════════════════════════════════
      MAIN DASHBOARD

@@ -54,6 +54,32 @@ export class BinanceModel {
             return null;
         }
     }
+
+    async fetchGlobalLongShortRatio(symbol, period = '1d') {
+        try {
+            const res = await fetch(`${this.baseUrl}/futures/data/globalLongShortAccountRatio?symbol=${symbol}&period=${period}&limit=1`);
+            const data = await res.json();
+            if (data && data.length > 0) {
+                return data[0]; // { longAccount, shortAccount, longShortRatio }
+            }
+            return null;
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async fetchTopTraderPositionRatio(symbol, period = '1d') {
+        try {
+            const res = await fetch(`${this.baseUrl}/futures/data/topLongShortPositionRatio?symbol=${symbol}&period=${period}&limit=1`);
+            const data = await res.json();
+            if (data && data.length > 0) {
+                return data[0]; // { longAccount, shortAccount, longShortRatio }
+            }
+            return null;
+        } catch (e) {
+            return null;
+        }
+    }
 }
 
 export const binanceModel = new BinanceModel();
